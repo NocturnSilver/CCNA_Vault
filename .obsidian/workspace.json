@@ -80,8 +80,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 229.15643310546875,
-    "collapsed": true
+    "width": 229.15643310546875
   },
   "right": {
     "id": "3f4336170869a9cb",
@@ -204,7 +203,7 @@
       "bases:Create new base": false
     }
   },
-  "active": "6cf2fe4310d35dea",
+  "active": "ff814b5cb2a23b7a",
   "lastOpenFiles": [
     "Network Design/Network Architectures - LAN, WAN, etc..canvas",
     "Network Design/Network Architecture.md",
@@ -216,7 +215,7 @@
     "Blueprint/Mega lab Cookbook.md",
     "Blueprint/CCNA Topics.md",
     "Layer 5 or 7/Syslog.md",
-    "Pasted image 20261027074622.png",
+    "zPictures/Pasted image 20261027074622.png",
     "Layer 5 or 7/DHCP.md",
     "Layer 5 or 7/DNS.md",
     "Layer 5 or 7/SNMP.md",
@@ -243,15 +242,15 @@
     "Layer 3/BAS - IPV4.md",
     "Layer 3/ROUT - RIP and EIGRP.md",
     "Wireless Fundamentals/Wireless Fundamentals.md",
-    "Pasted image 20260923131126.png",
-    "Pasted image 20260925134643.png",
-    "Pasted image 20260924111234.png",
-    "Pasted image 20260924104505.png",
-    "Pasted image 20260924104501.png",
-    "Pasted image 20260924104457.png",
-    "Pasted image 20260924102831.png",
-    "Pasted image 20260924102432.png",
-    "Pasted image 20260923155354.png",
+    "zPictures/Pasted image 20260923131126.png",
+    "zPictures/Pasted image 20260925134643.png",
+    "zPictures/Pasted image 20260924111234.png",
+    "zPictures/Pasted image 20260924104505.png",
+    "zPictures/Pasted image 20260924104501.png",
+    "zPictures/Pasted image 20260924104457.png",
+    "zPictures/Pasted image 20260924102831.png",
+    "zPictures/Pasted image 20260924102432.png",
+    "zPictures/Pasted image 20260923155354.png",
     "Untitled",
     "README.md~",
     "Troubleshooting",
