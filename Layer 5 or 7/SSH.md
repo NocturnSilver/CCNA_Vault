@@ -10,9 +10,13 @@
 - management IP address - an IP address assigned to the switch so administrators can remotely access, monitor, and configure it over the network.
 	- switches forward ethernet frames without an IP address, so a management IP is only needed for administrative access rather than passing regular user data.
 - Telnet/SSH is configured on the VTY lines. There are 16 lines available, so up to 16 users can be connected at once. (VTY stands for Virtual Tele Type)
+- Line console - enter the line configuration mode for a device's physical console port
+- line vty - enters configuration mode for the virtual terminal lines. It handles remote command-line access
 
 ## Summary
-- When applying 
+- In order to manage a switch you need to give it a management IP address
+- For setting up telnet and SSH we would want to setup enable secret and username 
+- 
 
 ## Console Port Security - Login
 - by default no password is needed to access the CLI of a Cisco IOS device via the console port.
@@ -59,16 +63,17 @@
 - largely replaced by SSH, which is more secure.
 	- Telnet sends data in plain text. No encryption
 	- Telnet server listens for telnet traffic on TCP port 23
+- connect: telnet ip-address
 
 ### Telnet Config
-| Number | Reason                                                                                                                                                                    | Commands                                                                                           |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| 1      | If an enable pasword/secret isn't configured, you won't be able to access privileged exec mode when connecting via telnet<br><br>set a username and password to overwrite | R(config)# username \<user> secret \<secret><br><br>R(config)# username \<user> secret \<password> |
-| 2      | Configure an ACL to limit which devices can connect to the VTY lines                                                                                                      | R(config-line)# login local                                                                        |
-| 3      | Configure the VTY lines (16 max lines) so up to 16 users can be connected at once. Start (0-15); End (0-15)                                                               | R(config)# line vty \<start> \<end>                                                                |
-| 4      | Allow enable/disable connections from certain protocols such as telnet and ssh                                                                                            | R(config-line)# transport input \<telnet \| ssh \| telnet ssh  \| all  \| none >                   |
-| 5      | Apply the ACL to the VTY lines                                                                                                                                            | R(config-line)# access-class <acl_name \| acl_num> <in \| out >                                    |
-|        |                                                                                                                                                                           |                                                                                                    |
+| Number | Reason                                                                                                                                                                    | Commands                                                                                 |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 1      | If an enable pasword/secret isn't configured, you won't be able to access privileged exec mode when connecting via telnet<br><br>set a username and password to overwrite | R(config)# enable secret \<secret><br><br>R(config)# username \<user> secret \<password> |
+| 2      | Configure an ACL to limit which devices can connect to the VTY lines                                                                                                      | R(config-line)# login local                                                              |
+| 3      | Configure the VTY lines (16 max lines) so up to 16 users can be connected at once. Start (0-15); End (0-15)                                                               | R(config)# line vty \<start> \<end>                                                      |
+| 4      | Allow enable/disable connections from certain protocols such as telnet and ssh                                                                                            | R(config-line)# transport input \<telnet \| ssh \| telnet ssh  \| all  \| none >         |
+| 5      | Apply the ACL to the VTY lines                                                                                                                                            | R(config-line)# access-class <acl_name \| acl_num> <in \| out >                          |
+|        |                                                                                                                                                                           |                                                                                          |
 
 ## SSH (Secure Shell)
 - developed in 1995 to replace less secure protocols Telnet.
@@ -76,26 +81,29 @@
 - if a device supports both version 1 and version 2 , it is said to run version 1.99
 - SSH server listens for traffic on TCP port 22
 
-### SSH configuration
+### SSH information
 - IOS images that support SSH will have 'K9' in their name
 - Cisco exports NPE (No payload Encryption) IOS images to countries that have restrictions on encryption technologies
 - NPE IOS images do not support cryptographic features such as SSH
 - You need to generate RSA public and private key pair to enable SSH (and of at least 768 bts for SSHv2)
 - The keys are used for data encryption and decryption, authentication, etc.
 
-| Number | Reason                                                                                                                                                                                                                                   | Commands                                                |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| 1      | Configure a FDQN (fully qualified domain name - host name + domain name). The FDQN of the device is used to name the RSA keys<br>                                                                                                        | R(config)# ip domain name \<domain_name>                |
-| 2      | Generate the RSA keys. You can add modulus and length in advance or it will ask you. The size of the modulus must be at least 768 or greater. We can just use 2048. Greater key lengths take longer to generate but are much more secure | R(config)# crypto key generate rsa \[modulus] \[length] |
-| 3      | show the SSh status, version, and other info                                                                                                                                                                                             | R# show ip ssh                                          |
-| 4      |                                                                                                                                                                                                                                          |                                                         |
-| 5      |                                                                                                                                                                                                                                          |                                                         |
 ### SSH configuration VTY lines
-1. 
+1. Configure host name
+2. Configure DNS domain name - this is for FDQN = host name + domain name
+3. Generate RSA key pair
+4. Configure enable PW, username/PW
+5. Enable SSHv2 (only)
+6. Configure VTY lines
+- connect: ssh -l username ip-address or username@ip-address
 
-| Number | Reason | Commands |
-| ------ | ------ | -------- |
-| 1      |        |          |
-| 2      |        |          |
-| 3      |        |          |
-|        |        |          |
+| Number | Reason                                                                                                                                                                                                                                   | Commands                                                                           |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| 1      | Configure the host name to be used in FDQN                                                                                                                                                                                               | R(config)# hostname \<name>                                                        |
+| 2      | Configure a domain name for FDQN (fully qualified domain name - host name + domain name). The FDQN of the device is used to name the RSA keys<br>                                                                                        | R(config)# ip domain name \<domain_name>                                           |
+| 3      | Generate the RSA keys. You can add modulus and length in advance or it will ask you. The size of the modulus must be at least 768 or greater. We can just use 2048. Greater key lengths take longer to generate but are much more secure | R(config)# crypto key generate rsa \[modulus] \[length]                            |
+| 4      | Configure enable PW, username/PW                                                                                                                                                                                                         | R(config)#enable secret \<secret><br><br>R(config)#username \<user> secret \<pass> |
+| 5      |                                                                                                                                                                                                                                          | R(config)#ip ssh version 2                                                         |
+|        |                                                                                                                                                                                                                                          |                                                                                    |
+|        | show the SSh status, version, and other info                                                                                                                                                                                             | R# show ip ssh                                                                     |
+|        |                                                                                                                                                                                                                                          |                                                                                    |
