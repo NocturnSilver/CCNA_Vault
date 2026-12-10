@@ -11,10 +11,24 @@
 - both FTP and TFTP use a client server model
 - clients can use FTP or TFTP ro copy file to/from a server
 
+## Troubleshooting
+1. The router will use the first IOS file it finds in flash
+2. You need to know the name of the file in advance for TFTP
+3. Passive mode is needed if client is behind a firewall
 ## Usual steps to get new IOS image
 1. Get the IOS image from Cisco server
 2. Put the IOS image on a server reachable by the device to be updated
 3. Use FTP/TFTP to copy the file into the flash memory of the device
+
+## FTP and TFTP Comparison Summary
+
+|                | FTP                                                                          | TFTP                                                                                             |
+| -------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Port           | TCP 20 - data<br>TCP 21 - Control<br>connection-based communication          | UDP - 69<br>connectionless communication<br>basic form of connection is used within the protocol |
+| limitations    | Clients can use FTP commands to perform various actions, not just copy files | clients can only copy files to/from the server                                                   |
+| authentication | Username/PW authentication                                                   | No authentication                                                                                |
+| encryption     | No encryption                                                                | No encryption                                                                                    |
+| complexity     | More complex                                                                 | simpler                                                                                          |
 
 ## FTP (File Transfer Protocol) - uses TCP 20 and 21
 ### Problem-Solution
@@ -36,7 +50,12 @@
 	- FTP control (21)  - established and used to send FTP commands and replies
 	- FTP data (20) - When files or data are to be transferred, FTP data connections are established and terminated as needed
 - Active mode
-	- default method of establishing FTP data connections is active mode, in which the server initiates the TCP connection
+	- server initiated the data (TCP) connection
+	- default method of establishing FTP data connections is active mode
+- Passive mode
+	- client initiated the data (TCP) connection
+	- this is necessary when the client is behind a firewall, which could block the incoming connection from the server
+	- firewalls usually dont permit outside devices to initiate connections.
 
 ## TFTP (Trivial File Transfer Protocol) - UDP port 69
 ### Problem-Solution
@@ -76,3 +95,28 @@
 	- to_server(50000, 60000)
 - When the client sends the next message, the destination port will be the server's TID, not 69
 	- to_client(60000, 50000)
+
+## IOS File Systems
+- a file system is a way of controlling how data is stored and retrieved
+- you can view the file system of a Cisco IOS device with 'show file systems'
+### Parts of the IOS File Systems
+1. Disk - storage device such as flash memory
+2. Opaque - Used for internal functions
+3. Nvram - Internal NVRAM. The startup-config file is stored here.
+4. Network - Represents the external file systems, for example external FTP/TFTP servers.,
+
+## Upgrading Cisco IOS
+
+| Number | Reason                                                                                                                                                                                                                 | Command                                                                         |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| 1      | Check the current IOS and its version                                                                                                                                                                                  | R# show version                                                                 |
+| 2      | View the contents of flash<br>1. can be used to check available OS<br>The router will use the first IOS file it finds in flash                                                                                         | R# show flash                                                                   |
+| 3      | 1. Copy files using TFTP<br>src: tftp/ftp<br>dst: flash:<br><br>2. Enter TFTP server IP<br>3. Enter file name on the server<br>note: you need to know the file name on the server beforehand (TFTP)<br>4. Save file as | R# copy \<source> \<destination>                                                |
+| 4      | Copy Files using FTP<br>1. Configure the FTP username/password                                                                                                                                                         | 1. R#(config)# ip ftp username \<user><br>R#(config)# ip ftp password \<PW><br> |
+| 5      | Change boot order to force system to boot using the selected IOS file                                                                                                                                                  | R(config)# boot system \<filepath>                                              |
+| 6      | Delete the uncessary IOS. The filepath is usually written as "flash:___.bin"                                                                                                                                           | R# delete \<filepath>                                                           |
+
+
+
+
+
