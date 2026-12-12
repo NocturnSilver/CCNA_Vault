@@ -27,12 +27,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Layer 5 or 7/FTP and TFTP.md",
+                "file": "Layer 3/FEAT - NAT.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "FTP and TFTP"
+              "title": "FEAT - NAT"
             }
           }
         ],
@@ -220,9 +220,10 @@
   },
   "active": "e72f2d7f12223fef",
   "lastOpenFiles": [
-    "Blueprint/Mega lab Cookbook.md",
     "Blueprint/CCNA Topics.md",
+    "Layer 3/FEAT - NAT.md",
     "Layer 5 or 7/FTP and TFTP.md",
+    "Blueprint/Mega lab Cookbook.md",
     "Layer 5 or 7/SSH.md",
     "Network Design/Network Architectures - LAN, WAN, etc..canvas",
     "Network Design/Network Architecture.md",
@@ -257,7 +258,6 @@
     "Layer 3/A. Summary.md",
     "Layer 3/BAS - IPV4.md",
     "Layer 3/ROUT - RIP and EIGRP.md",
-    "Wireless Fundamentals/Wireless Fundamentals.md",
     "zPictures/Pasted image 20260923131126.png",
     "zPictures/Pasted image 20260925134643.png",
     "zPictures/Pasted image 20260924111234.png",
