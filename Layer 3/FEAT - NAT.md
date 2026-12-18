@@ -1,4 +1,4 @@
-#layer3
+#layer3 #ACL
 # Goals
 - 4.1 Configure and verify inside source NAT using static and pools
 # Recall
@@ -50,6 +50,7 @@
 ### Purpose of Static NAT
 - translates a single inside local address to a single inside global address or a single outside local address to a single outside global address
 - involves statically configuring one-to-one mappings of private IP addresses to public IP addresses.
+- The one-to-one mapping also allows external hosts to access the internal host via the inside global address
 ### Context
 - inside/outside - location of the host
 - local/global - perspective
@@ -74,16 +75,40 @@
 
 ### Static NAT configuration
 
-| Number | Reason                                                                                                                                                                                                                                      | Command                                                                      |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| 1      | Define the inside interface(s) connected to the internal network (go to interface config mode fi                                                                                                                                            | R(config-if)# ip nat inside                                                  |
-| 2      | Define the inside interface(s) connected to the external network (go to interface config mode                                                                                                                                               | R(config-if)# ip nat outisde                                                 |
-| 3      | Confgure one to one IP address mappings. Inside local is the private ipv4 address and inside global is the global ip                                                                                                                        | R(config)#ip nat inside source static \<inside-local-ip> \<inside-global-ip> |
-| 4      | display all th                                                                                                                                                                                                                              | R# show ip nat translations                                                  |
-| 5      | Manually clear all dynamic                                                                                                                                                                                                                  | R# clear ip nat translation *                                               Shows the following:<br>1. total active translations - shows static, dynamic and extended translations<br>2. peak translations - highest number of translations that have been in the router's table<br>3. outside and inside interfaces. <br>3.  peaked  | R# show ip nat statistics                                                    |
+| Number | Reason                                                                                                               | Command                                                                                                                                                                                                                                                                                                                              |                           |
+| ------ | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- |
+| 1      | Define the inside interface(s) connected to the internal network (go to interface config mode fi                     | R(config-if)# ip nat inside                                                                                                                                                                                                                                                                                                          |                           |
+| 2      | Define the inside interface(s) connected to the external network (go to interface config mode                        | R(config-if)# ip nat outisde                                                                                                                                                                                                                                                                                                         |                           |
+| 3      | Confgure one to one IP address mappings. Inside local is the private ipv4 address and inside global is the global ip | R(config)#ip nat inside source static \<inside-local-ip> \<inside-global-ip>                                                                                                                                                                                                                                                         |                           |
+| 4      | display all th                                                                                                       | R# show ip nat translations                                                                                                                                                                                                                                                                                                          |                           |
+| 5      | Manually clear all dynamic                                                                                           | R# clear ip nat translation *                                               Shows the following:<br>1. total active translations - shows static, dynamic and extended translations<br>2. peak translations - highest number of translations that have been in the router's table<br>3. outside and inside interfaces. <br>3.  peaked | R# show ip nat statistics |
 
 ## Dynamic NAT
-- translates local addresses to global addresses that are all allocated from a pool.
+- problem: Is there a way to dynamically perform NAT instead of statically translating inside local to an inside global address?
+- solution: Dynamic NAT allocates a pool of allowed inside global address that can be used to translate an inside local address.
+- Translates  local addresses to global addresses that are all allocated from a NAT pool (the NAT pool defined the available inside global addresses).
+- The mappings are still one-to-one (one inside local IP per inside global IP)
+- NAT pool exhaustion - not enough inside global IP addresses available (all are currently being used)
+	- If a packet from a host arrives and needs NAT but there are no available addresses, the router will drop the packet.
+	- The host will be unable to access outside networks until one of the inside global IP addresses becomes available
+	- Dynamic NAT entries will time out automatically if not used or you can clear them manually.
+
+### ACL in Dynamic NAT
+- an ACL is used to identify which traffic should be translated.
+	- if the source IP is permitted by the ACL, the source IP will be translated
+	- If the source IP is denied by the ACL, the source IP will NOT be translated. *traffic will not be dropped*
+
+### Dynamic NAT configuration
+
+| Number | Reason                                                                                                                                              | Command                                                                                                         |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 1      | Define the inside interface(s) connected to the internal network (go to interface config mode fi                                                    | R(config-if)# ip nat inside                                                                                     |
+| 2      | Define the inside interface(s) connected to the external network (go to interface config mode                                                       | R(config-if)# ip nat outside                                                                                    |
+| 3      | This is for inside local<br><br>Define the traffic that should be translated. Traffic permitted by this ACL will be translated.                     | R(config)# access-list \<acl> {deny\|permit} \<ip_addr> \<netmask>                                              |
+| 4      | This is for inside global<br><br>Define the pool of inside global IP addresses. You can either specify the netmask or 'prefix-length \<prefix-len>' | R(config)# ip nat pool \<pool-name> \<first_addr_in_range> \<last_addr_in_range> \<netmask\| prefix-length num> |
+| 5      | Configure the dynamic NAT by mapping the ACL to the pool                                                                                            | R(config)# ip nat inside source list \<acl> pool \<pool_name>                                                   |
+| 6      | Check the translation table                                                                                                                         | R#show ip nat translations                                                                                      |
+
 ## NAT Overloading or PAT
 - Uses ports to translate inside local address to one or more inside global addresses. NAT router uses port numbers to keep track of which packets belong to each host.
 - NAT overloading is also called Port Address Translation (PAT)
